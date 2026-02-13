@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💝 Konzelmann Valentine's Cards</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #ffeef8 0%, #fff0f5 50%, #ffe4ec 100%);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #d63384;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(214, 51, 132, 0.2);
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #e685b5;
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+    }
+    
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .envelope {
+      perspective: 1000px;
+      height: 220px;
+      cursor: pointer;
+    }
+    
+    .envelope-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+    }
+    
+    .envelope.opened .envelope-inner {
+      transform: rotateY(180deg);
+    }
+    
+    .envelope-front, .envelope-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .envelope-front {
+      background: linear-gradient(145deg, #ff6b9d, #ff8fab);
+      box-shadow: 0 8px 32px rgba(255, 107, 157, 0.3);
+    }
+    
+    .envelope-front::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 100px solid transparent;
+      border-right: 100px solid transparent;
+      border-top: 60px solid #ff4d7f;
+    }
+    
+    .envelope-front .recipient {
+      font-size: 1.4rem;
+      color: white;
+      font-weight: bold;
+      margin-top: 40px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    
+    .envelope-front .tap-hint {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.9);
+      margin-top: 10px;
+    }
+    
+    .heart-seal {
+      font-size: 3rem;
+      margin-top: 15px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    
+    .envelope-back {
+      background: linear-gradient(145deg, #fff5f8, #ffffff);
+      transform: rotateY(180deg);
+      box-shadow: 0 8px 32px rgba(214, 51, 132, 0.15);
+      border: 3px solid #ffb6c1;
+      text-align: center;
+    }
+    
+    .envelope-back .from {
+      font-size: 0.9rem;
+      color: #d63384;
+      margin-bottom: 10px;
+    }
+    
+    .envelope-back .message {
+      font-size: 1.1rem;
+      color: #333;
+      line-height: 1.5;
+      padding: 0 10px;
+    }
+    
+    .envelope-back .signature {
+      font-size: 1.5rem;
+      margin-top: 15px;
+    }
+    
+    /* Floating hearts background */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+    
+    .float-heart {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: floatUp 6s ease-in infinite;
+      opacity: 0.6;
+    }
+    
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      90% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .family-photo {
+      text-align: center;
+      margin: 40px auto 20px;
+      font-size: 4rem;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #d63384;
+      font-size: 0.9rem;
+    }
+    
+    .open-all-btn {
+      display: block;
+      margin: 0 auto 30px;
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      background: linear-gradient(145deg, #ff6b9d, #d63384);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(214, 51, 132, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .open-all-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(214, 51, 132, 0.5);
+    }
+    
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-hearts" id="floating-hearts"></div>
+  
+  <h1>💝 Konzelmann Valentine's Cards 💝</h1>
+  <p class="subtitle">Tap each envelope to open your special valentine!</p>
+  
+  <button class="open-all-btn" onclick="openAllCards()">💌 Open All Cards!</button>
+  
+  <div class="cards-grid">
+    <!-- Card for Jaclyn -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Mommy 💕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From your family</div>
+          <div class="message">You keep our whole world running with love, laughter, and the best dinner-time salads. We love you to the moon and back! Happy Valentine's Day! 🌙✨</div>
+          <div class="signature">❤️ Eric, Ophelia, Daphne & Violet</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Eric -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Daddy 💕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From your family</div>
+          <div class="message">The best adventure buddy, Zelda co-pilot, and Base Camp expedition leader! Thank you for all the joy you bring. We love you! 🏔️🎮</div>
+          <div class="signature">❤️ Jaclyn, Ophelia, Daphne & Violet</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Ophelia -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Ophelia 💕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From Mommy, Daddy & your sisters</div>
+          <div class="message">Our amazing big sister! You're so creative, kind, and brave. Daphne and Violet are so lucky to have YOU! We love you bunches! 🌈🦋</div>
+          <div class="signature">❤️ Your whole family</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Daphne -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Daphne 💕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From Mommy, Daddy & your sisters</div>
+          <div class="message">Our sweet Daphne! Your giggles make everyone smile. You're so special and we love watching you grow! Happy Valentine's Day, little one! 🌸💫</div>
+          <div class="signature">❤️ Your whole family</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Violet -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Violet 💕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From Mommy, Daddy & your sisters</div>
+          <div class="message">Our precious Violet! Your sparkly eyes light up every room. You bring so much love to our family! Happy Valentine's Day, sweetie! 💜✨</div>
+          <div class="signature">❤️ Your whole family</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Moose -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Moose 🐕</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From your humans</div>
+          <div class="message">Best golden boy ever! Thank you for all the tail wags, snuggles, and being the world's greatest family dog. Extra treats today! 🦴🐾</div>
+          <div class="signature">❤️ The Konzelmanns</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card for Ziggy -->
+    <div class="envelope" onclick="openCard(this)">
+      <div class="envelope-inner">
+        <div class="envelope-front">
+          <span class="recipient">For Ziggy 🐱</span>
+          <span class="tap-hint">tap to open</span>
+          <span class="heart-seal">💝</span>
+        </div>
+        <div class="envelope-back">
+          <div class="from">From your humans</div>
+          <div class="message">Our mysterious fluffball! Thank you for the purrs, the head bonks, and graciously allowing us to live in YOUR house. 😸👑</div>
+          <div class="signature">❤️ The Konzelmanns</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="family-photo">👨‍👩‍👧‍👧🐕🐱</div>
+  
+  <p class="footer">Made with 💕 for the Konzelmanns — Happy Valentine's Day 2026!</p>
+  
+  <script>
+    // Create floating hearts
+    const heartsContainer = document.getElementById('floating-hearts');
+    const heartEmojis = ['💕', '💗', '💖', '💝', '❤️', '💘', '💓', '💞'];
+    
+    function createFloatingHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'float-heart';
+      heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+      heart.style.animationDelay = Math.random() * 2 + 's';
+      heartsContainer.appendChild(heart);
+      
+      setTimeout(() => heart.remove(), 10000);
+    }
+    
+    // Create initial hearts
+    for (let i = 0; i < 15; i++) {
+      setTimeout(createFloatingHeart, i * 400);
+    }
+    
+    // Keep creating hearts
+    setInterval(createFloatingHeart, 800);
+    
+    // Open card function
+    function openCard(envelope) {
+      if (!envelope.classList.contains('opened')) {
+        envelope.classList.add('opened');
+        createConfetti(envelope);
+        playSound();
+      }
+    }
+    
+    // Open all cards
+    function openAllCards() {
+      const envelopes = document.querySelectorAll('.envelope');
+      envelopes.forEach((env, index) => {
+        setTimeout(() => {
+          if (!env.classList.contains('opened')) {
+            env.classList.add('opened');
+            createConfetti(env);
+          }
+        }, index * 300);
+      });
+      playSound();
+    }
+    
+    // Confetti effect
+    function createConfetti(element) {
+      const rect = element.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      const confettiEmojis = ['💕', '💗', '💖', '✨', '🎀', '💝'];
+      
+      for (let i = 0; i < 12; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+        confetti.style.left = centerX + 'px';
+        confetti.style.top = centerY + 'px';
+        confetti.style.fontSize = (1 + Math.random()) + 'rem';
+        document.body.appendChild(confetti);
+        
+        const angle = (Math.PI * 2 * i) / 12;
+        const velocity = 100 + Math.random() * 100;
+        const vx = Math.cos(angle) * velocity;
+        const vy = Math.sin(angle) * velocity - 50;
+        
+        let x = 0, y = 0, opacity = 1;
+        const gravity = 200;
+        let time = 0;
+        
+        function animate() {
+          time += 0.016;
+          x += vx * 0.016;
+          y += vy * 0.016 + gravity * time * 0.016;
+          opacity -= 0.02;
+          
+          confetti.style.transform = `translate(${x}px, ${y}px) rotate(${time * 360}deg)`;
+          confetti.style.opacity = opacity;
+          
+          if (opacity > 0) {
+            requestAnimationFrame(animate);
+          } else {
+            confetti.remove();
+          }
+        }
+        
+        requestAnimationFrame(animate);
+      }
+    }
+    
+    // Play a soft sound
+    function playSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523, 659, 784]; // C5, E5, G5 chord
+        
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          
+          gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.05);
+          gain.gain.exponentialDecayTo && gain.gain.exponentialDecayTo(0.01, ctx.currentTime + 0.5);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.05);
+          gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+          
+          osc.start(ctx.currentTime + i * 0.05);
+          osc.stop(ctx.currentTime + 0.5);
+        });
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
